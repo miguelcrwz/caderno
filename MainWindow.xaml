@@ -1,0 +1,206 @@
+<Window x:Class="Caderno.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Caderno" Icon="app.ico"
+        Width="440" Height="700" MinWidth="320" MinHeight="260"
+        Topmost="True"
+        Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
+        FontFamily="{StaticResource Sans}" FontSize="{StaticResource SizeText}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
+        SizeChanged="Window_SizeChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+
+        <!-- ═════════════ title bar ═════════════ -->
+        <Border BorderBrush="{DynamicResource Rule}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ListButton" Style="{StaticResource WindowIconButton}" Content="&#xE700;" Click="ListButton_Click"
+                            ToolTip="Matérias e aulas · Ctrl+L" />
+                    <!-- the logo is the notebook's margin line -->
+                    <Rectangle Width="2" Height="14" Fill="{DynamicResource Accent}" Margin="4,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock Text="CADERNO" Style="{StaticResource Wordmark}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="OpacityButton" Style="{StaticResource WindowTextButton}" Click="Opacity_Click" />
+                    <Button x:Name="PinButton" Style="{StaticResource WindowIconButton}" Click="Pin_Click" />
+                    <Border Width="1" Height="16" Background="{DynamicResource Rule}" Margin="2,0" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimizar" />
+                    <Button Style="{StaticResource CloseWindowButton}" Content="&#xE8BB;" Click="Close_Click" ToolTip="Fechar (a anotação já está salva)" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ═════════════ the page ═════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- subject · date, and a new page -->
+            <Grid Margin="24,16,20,0">
+                <Button x:Name="SubjectButton" Style="{StaticResource TextButton}" HorizontalAlignment="Left" Click="SubjectButton_Click"
+                        ToolTip="Trocar de matéria ou abrir outra aula · Ctrl+L" />
+                <Button Style="{StaticResource TextButton}" Content="+ NOVA AULA" HorizontalAlignment="Right" Click="NewNote_Click"
+                        ToolTip="Página nova · Ctrl+N" />
+            </Grid>
+
+            <!-- title -->
+            <Border Grid.Row="1" Margin="24,8,24,0" Padding="0,0,0,12" BorderBrush="{DynamicResource Rule}" BorderThickness="0,0,0,1">
+                <!-- -2: a TextBox draws its text 2px in, so the rule and the text start on the same line -->
+                <Grid Margin="-2,0,0,0">
+                    <TextBlock x:Name="TitleHint" Text="Título da aula" Style="{StaticResource TitleText}" Margin="2,0,0,0" IsHitTestVisible="False" />
+                    <TextBox x:Name="TitleBox" Style="{StaticResource TitleField}" TextChanged="Title_TextChanged" PreviewKeyDown="Title_PreviewKeyDown" />
+                </Grid>
+            </Border>
+
+            <!-- notes -->
+            <Grid Grid.Row="2">
+                <!-- &#x2060; (word joiner) keeps "Ctrl+T" on one line -->
+                <TextBlock x:Name="BodyHint" Style="{StaticResource Note}" Foreground="{DynamicResource Ink3}" Margin="24,16,24,0" IsHitTestVisible="False"
+                           >Comece a anotar. Salva sozinho enquanto você digita.<LineBreak />Ctrl&#x2060;+&#x2060;T marca a hora.</TextBlock>
+                <TextBox x:Name="BodyBox" Style="{StaticResource BodyField}" Padding="22,16,16,32"
+                         TextChanged="Body_TextChanged" PreviewKeyDown="Body_PreviewKeyDown" />
+            </Grid>
+
+            <!-- status -->
+            <Border Grid.Row="3" Height="34" BorderBrush="{DynamicResource Rule}" BorderThickness="0,1,0,0">
+                <Grid Margin="24,0,20,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="SaveText" Style="{StaticResource Label}" />
+                        <TextBlock Text="  ·  " Style="{StaticResource Label}" />
+                        <TextBlock x:Name="CountText" Style="{StaticResource Label}" />
+                    </StackPanel>
+                    <Button x:Name="DeleteButton" Style="{StaticResource DangerTextButton}" Content="EXCLUIR" HorizontalAlignment="Right"
+                            Click="Delete_Click" ToolTip="Manda esta aula para a Lixeira" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ═════════════ drawer: subjects and classes ═════════════ -->
+        <Grid x:Name="Sheet" Grid.Row="1" Visibility="Collapsed">
+            <Rectangle Fill="{DynamicResource Scrim}" MouseLeftButtonDown="Scrim_MouseDown" />
+            <Border x:Name="Drawer" HorizontalAlignment="Left" Width="300" Background="{DynamicResource Surface}"
+                    BorderBrush="{DynamicResource RuleStrong}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- 01 subjects -->
+                    <Grid Margin="20,18,16,6">
+                        <TextBlock Style="{StaticResource LabelStrong}"><Run Text="01" Foreground="{DynamicResource Ink3}" /><Run Text="  MATÉRIAS" /></TextBlock>
+                        <Button Style="{StaticResource TextButton}" Content="+ NOVA" HorizontalAlignment="Right" Click="AddSubject_Click" />
+                    </Grid>
+
+                    <StackPanel x:Name="NewSubjectPanel" Grid.Row="1" Margin="20,2,16,10" Visibility="Collapsed">
+                        <Grid>
+                            <TextBlock x:Name="NewSubjectHint" Text="Nome da matéria" Style="{StaticResource ItemName}" Foreground="{DynamicResource Ink3}"
+                                       Margin="2,0,0,2" IsHitTestVisible="False" />
+                            <TextBox x:Name="NewSubjectBox" Style="{StaticResource InlineField}" KeyDown="NewSubjectBox_KeyDown"
+                                     TextChanged="NewSubjectBox_TextChanged" />
+                        </Grid>
+                        <TextBlock x:Name="NewSubjectHelp" Text="ENTER CRIA · ESC CANCELA" Style="{StaticResource Label}" Margin="0,6,0,0" />
+                    </StackPanel>
+
+                    <ListBox x:Name="SubjectsList" Grid.Row="2" MaxHeight="210" SelectionChanged="Subjects_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource ItemName}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Count}" Style="{StaticResource Label}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- 02 classes of the chosen subject -->
+                    <Grid Grid.Row="3" Margin="20,24,16,6">
+                        <TextBlock Style="{StaticResource LabelStrong}" Margin="0,0,70,0"><Run Text="02" Foreground="{DynamicResource Ink3}" /><Run x:Name="NotesHeader" Text="  AULAS" /></TextBlock>
+                        <Button Style="{StaticResource TextButton}" Content="+ NOVA" HorizontalAlignment="Right" Click="NewNote_Click" ToolTip="Ctrl+N" />
+                    </Grid>
+
+                    <Grid Grid.Row="4">
+                        <ListBox x:Name="NotesList" PreviewMouseLeftButtonUp="Notes_PreviewMouseLeftButtonUp" KeyDown="Notes_KeyDown">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="46" />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Date}" Style="{StaticResource Label}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" Style="{StaticResource ItemName}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="NotesEmpty" Style="{StaticResource Note}" Margin="20,6,20,0" VerticalAlignment="Top" Visibility="Collapsed"
+                                   Text="Nenhuma aula salva aqui ainda. Comece a digitar numa página nova e ela aparece nesta lista." />
+                    </Grid>
+
+                    <!-- shortcuts and folder -->
+                    <Border Grid.Row="5" BorderBrush="{DynamicResource Rule}" BorderThickness="0,1,0,0" Padding="20,14,16,16">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="92" />
+                                    <ColumnDefinition />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition Height="20" />
+                                    <RowDefinition x:Name="SummonRow" Height="20" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="CTRL+N" Style="{StaticResource LabelBright}" />
+                                <TextBlock Grid.Row="0" Grid.Column="1" Text="Nova aula" Style="{StaticResource Label}" />
+                                <TextBlock Grid.Row="1" Text="CTRL+T" Style="{StaticResource LabelBright}" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="Marca a hora [14:32]" Style="{StaticResource Label}" />
+                                <TextBlock Grid.Row="2" Text="CTRL+L" Style="{StaticResource LabelBright}" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="Esta lista" Style="{StaticResource Label}" />
+                                <TextBlock Grid.Row="3" Text="CTRL+P" Style="{StaticResource LabelBright}" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="Fixar ou soltar por cima" Style="{StaticResource Label}" />
+                                <TextBlock Grid.Row="4" Text="CTRL+ RODA" Style="{StaticResource LabelBright}" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="Tamanho da letra" Style="{StaticResource Label}" />
+                                <TextBlock x:Name="SummonKey" Grid.Row="5" Text="CTRL+ALT+N" Style="{StaticResource LabelBright}" />
+                                <TextBlock x:Name="SummonText" Grid.Row="5" Grid.Column="1" Text="Chama o caderno de volta" Style="{StaticResource Label}" />
+                            </Grid>
+                            <Button Style="{StaticResource TextButton}" Content="ABRIR PASTA DAS ANOTAÇÕES" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                    Click="OpenFolder_Click" ToolTip="Cada aula é um arquivo .md: abre no Obsidian, VS Code ou Bloco de Notas" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

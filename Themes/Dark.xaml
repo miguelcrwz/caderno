@@ -1,0 +1,17 @@
+<!-- Light ink on black paper. One accent, international orange, used only as a marker: the notebook's margin line. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Paper" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="Surface" Color="#111112" />
+    <SolidColorBrush x:Key="Highlight" Color="#19191A" />
+    <SolidColorBrush x:Key="Rule" Color="#222224" />
+    <SolidColorBrush x:Key="RuleStrong" Color="#38383C" />
+    <SolidColorBrush x:Key="Ink" Color="#EDEDEA" />
+    <SolidColorBrush x:Key="InkStrong" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Ink2" Color="#9C9C9A" />
+    <SolidColorBrush x:Key="Ink3" Color="#7E7E7C" />
+    <SolidColorBrush x:Key="Accent" Color="#FF4F00" />
+    <SolidColorBrush x:Key="Alert" Color="#F04B3A" />
+    <SolidColorBrush x:Key="Scrim" Color="#99000000" />
+    <SolidColorBrush x:Key="CloseHover" Color="#C42B1C" />
+</ResourceDictionary>
